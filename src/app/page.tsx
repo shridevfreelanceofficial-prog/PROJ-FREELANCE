@@ -3,6 +3,7 @@ import Link from 'next/link';
 import ModernHero from '@/components/animations/ModernHero';
 import Reveal from '@/components/animations/Reveal';
 import TiltCard from '@/components/animations/TiltCard';
+import ReachSubscriptionForm from '@/components/ReachSubscriptionForm';
 import { query } from '@/lib/db';
 
 export const revalidate = 300;
@@ -314,6 +315,8 @@ export default async function Home() {
                 </div>
               </div>
             </div>
+
+            <ReachSubscriptionForm />
           </div>
         </div>
       </div>
