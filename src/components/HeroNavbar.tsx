@@ -13,6 +13,7 @@ export default function HeroNavbar() {
 
   useEffect(() => {
     setIsTool(isToolSubdomain(pathname));
+    setIsOpen(false);
   }, [pathname]);
   
   const { scrollY } = useScroll();
@@ -73,7 +74,7 @@ export default function HeroNavbar() {
     { name: 'Home', path: '/' },
     { name: 'Projects', path: '/projects' },
     { name: 'Plans', path: '/plans' },
-    { name: 'Contact', path: '/contact' },
+    { name: 'Contact Us', path: '/contact' },
     { name: 'Verify Certificate', path: '/certificate-verification', highlight: true }
   ];
 
@@ -147,7 +148,7 @@ export default function HeroNavbar() {
             <button 
               className={`lg:hidden p-2.5 rounded-xl transition-all duration-200 focus:outline-none ${
                 isOpen 
-                  ? 'text-white bg-white/10' 
+                  ? (isScrolled ? 'text-[#0F172A] bg-black/5' : 'text-white bg-white/10')
                   : useWhiteText 
                     ? 'text-white hover:text-[#00C896] hover:bg-white/10 active:scale-95' 
                     : 'text-[#0F172A] hover:text-[#00C896] hover:bg-black/5 active:scale-95'
