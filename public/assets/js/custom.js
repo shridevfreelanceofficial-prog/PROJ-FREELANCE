@@ -207,11 +207,29 @@ const imperialText = document.querySelector(".text-wrapper");
 let smoother;
 function initSmoother() {
   try {
+    const isTouchOrMobile =
+      window.innerWidth <= 991 ||
+      (typeof ScrollTrigger !== "undefined" && ScrollTrigger.isTouch > 0);
+    if (isTouchOrMobile) {
+      document.documentElement.style.overflowY = "auto";
+      document.body.style.overflowY = "auto";
+      const sw = document.getElementById("smooth-wrapper");
+      const sc = document.getElementById("smooth-content");
+      if (sw) {
+        sw.style.position = "static";
+        sw.style.overflow = "visible";
+        sw.style.height = "auto";
+      }
+      if (sc) {
+        sc.style.transform = "none";
+      }
+      return;
+    }
     if (!smoother) {
       smoother = ScrollSmoother.create({
         smooth: 1.8,
         effects: true,
-        smoothTouch: 0.25,
+        smoothTouch: 0,
         normalizeScroll: false,
       });
       smoother.scrollTop(0);
@@ -280,7 +298,7 @@ function loaderFlow() {
     return;
   }
 
-  if (loader) {
+  if (loader && window.innerWidth > 991) {
     document.body.style.overflow = "hidden";
   }
 

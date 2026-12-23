@@ -5019,3 +5019,28 @@
     padding-top: 52px !important;
   }
 }
+
+/* Native smooth touch scrolling on mobile/tablet */
+@media (max-width: 991px) {
+  html,
+  body {
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    height: auto !important;
+    touch-action: pan-y !important;
+  }
+
+  #smooth-wrapper {
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    inset: auto !important;
+  }
+
+  #smooth-content {
+    transform: none !important;
+    will-change: auto !important;
+  }
+}
+
