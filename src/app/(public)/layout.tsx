@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Spectral, Montserrat } from "next/font/google";
 import LegacyScripts from "@/components/public/LegacyScripts";
+import PublicFloatingActions from "@/components/public/PublicFloatingActions";
 
 const spectral = Spectral({
   subsets: ["latin"],
@@ -53,6 +54,7 @@ export default function PublicLayout({
       <link rel="stylesheet" href="/assets/css/responsive.css?v=33" />
       <link rel="stylesheet" href="/assets/css/loader.css?v=33" />
       {children}
+      <PublicFloatingActions />
       <LegacyScripts />
     </div>
   );

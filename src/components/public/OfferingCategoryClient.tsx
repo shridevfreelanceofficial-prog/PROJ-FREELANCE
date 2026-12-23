@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
@@ -274,26 +274,7 @@ export default function OfferingCategoryClient({ slug }: { slug: string }) {
         </div>
       </main>
 
-      <div className="fixed_btn" style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>
-        <a
-          href="https://wa.me/917045332855?text=Hi%20ShriDev%20Freelance%2C%20I%20would%20like%20to%20discuss%20a%20project."
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="WhatsApp"
-          title="WhatsApp ShriDev Freelance"
-          className="fab-circle fab-whatsapp"
-        >
-          <i className="bi bi-whatsapp"></i>
-        </a>
-        <a
-          href="tel:+917045332855"
-          aria-label="Call 7045332855"
-          title="Call 7045332855"
-          className="fab-circle fab-call"
-        >
-          <i className="bi bi-telephone-fill"></i>
-        </a>
-      </div>
+      
     </div>
   );
 }

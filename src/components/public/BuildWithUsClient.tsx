@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useRef } from "react";
 
@@ -519,6 +519,15 @@ export default function BuildWithUsClient() {
                       </ul>
                     </div>
 
+                                        <div className="footerContents">
+                      <h4>Contact Details</h4>
+                      <ul className="footerNav">
+                        <li><a href="tel:+917045332855">+91 7045332855</a></li>
+                        <li><a href="mailto:info@shridevfreelance.online">info@shridevfreelance.online</a></li>
+                        <li><a href="mailto:support@shridevfreelance.online">support@shridevfreelance.online</a></li>
+                      </ul>
+                    </div>
+
                     <div className="footerContents">
                       <h4>Socials</h4>
                       <ul className="socialNav">
@@ -558,26 +567,7 @@ export default function BuildWithUsClient() {
         </div>
       </main>
 
-      <div className="fixed_btn" style={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center" }}>
-        <a
-          href="https://wa.me/917045332855?text=Hi%20ShriDev%20Freelance%2C%20I%20would%20like%20to%20discuss%20a%20project."
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="WhatsApp"
-          title="WhatsApp ShriDev Freelance"
-          className="fab-circle fab-whatsapp"
-        >
-          <i className="bi bi-whatsapp"></i>
-        </a>
-        <a
-          href="tel:+917045332855"
-          aria-label="Call 7045332855"
-          title="Call 7045332855"
-          className="fab-circle fab-call"
-        >
-          <i className="bi bi-telephone-fill"></i>
-        </a>
-      </div>
+      
     </div>
   );
 }
