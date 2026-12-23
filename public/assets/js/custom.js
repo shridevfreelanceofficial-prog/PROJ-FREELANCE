@@ -350,8 +350,8 @@ function setupAnimations() {
   try {
     initSmoother();
 
-    // HERO: scale + blur on scroll (guarded)
-    if (document.querySelector(".herobanner img")) {
+    // HERO: scale + blur on scroll (desktop only)
+    if (document.querySelector(".herobanner img") && window.innerWidth > 991) {
       gsap.to(".herobanner img", {
         scale: 1.5,
         filter: "blur(10px)",
@@ -383,7 +383,7 @@ function setupAnimations() {
     //   });
     // }
     if (document.querySelector(".herobanner") && document.querySelector(".offeringsec")) {
-      if (document.querySelector(".outerWrapper")) {
+      if (document.querySelector(".outerWrapper") && window.innerWidth > 991) {
         ScrollTrigger.create({
           trigger: ".outerWrapper",
           start: "top top",
@@ -492,8 +492,8 @@ function setupAnimations() {
       });
     }
 
-    // Section Wrapper scale & blur
-    if (document.querySelector(".sectionWrapper")) {
+    // Section Wrapper scale & blur (desktop only)
+    if (document.querySelector(".sectionWrapper") && window.innerWidth > 991) {
       gsap.to(".sectionWrapper", {
         scale: 0.5,
         filter: "blur(8px)",
@@ -507,7 +507,7 @@ function setupAnimations() {
       });
     }
 
-    if (document.querySelector(".offeringInner")) {
+    if (document.querySelector(".offeringInner") && window.innerWidth > 991) {
       gsap.to(".offeringInner", {
         top: 0,
         duration: 1.2,
@@ -552,7 +552,8 @@ function setupAnimations() {
       });
     }
 
-    // BLUR TEXT CHARACTER ANIMATION (safely build spans)
+    // BLUR TEXT CHARACTER ANIMATION (desktop only)
+    if (window.innerWidth > 991) {
     const h6Elements = document.querySelectorAll(
       ".offeringsec .sectionTitle h6.blurtext",
     );
@@ -631,6 +632,7 @@ function setupAnimations() {
           },
         },
       });
+    }
     }
 
     // OFFERING SLIDER init — safe: wait for Swiper object

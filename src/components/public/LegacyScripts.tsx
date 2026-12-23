@@ -123,7 +123,7 @@ export default function LegacyScripts() {
       const mainScript =
         cleanPath === "/offering" || cleanPath.startsWith("/offering/")
           ? "/assets/js/offer-custom.js?v=36"
-          : "/assets/js/custom.js?v=36";
+          : "/assets/js/custom.js?v=37";
       await loadScript(mainScript, true);
       if (cancelled) return;
       await loadScript("/assets/js/loader.js?v=36", true);
