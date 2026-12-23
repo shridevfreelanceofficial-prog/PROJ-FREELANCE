@@ -44,6 +44,60 @@ function loadScript(src: string, forceReload = false): Promise<void> {
   });
 }
 
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+async function hydrateNavbarServicesMenu() {
+  try {
+    const res = await fetch("/api/public/services", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const categories = Array.isArray(data?.categories) ? data.categories : [];
+    if (categories.length === 0) return;
+
+    const menus = document.querySelectorAll(".offer_menu > ul");
+    if (menus.length === 0) return;
+
+    const html = [
+      `<li class="for-mmenu menu-item"><a href="/offering"><span>View All</span></a></li>`,
+      ...categories.map((cat: { name: string; slug: string; subcategories?: { name: string; slug: string }[] }) => {
+        const subs = Array.isArray(cat.subcategories) ? cat.subcategories : [];
+        if (subs.length > 0) {
+          return `<li class="menu-item nested-service-item">
+            <a href="/offering/${encodeURIComponent(cat.slug)}">
+              <span>${escapeHtml(cat.name)}</span>
+              <i class="bi bi-chevron-right nested-arrow"></i>
+            </a>
+            <div class="nested-service-submenu">
+              ${subs
+                .map(
+                  (sub) =>
+                    `<a href="/offering/${encodeURIComponent(sub.slug)}"><span>${escapeHtml(sub.name)}</span></a>`
+                )
+                .join("")}
+            </div>
+          </li>`;
+        }
+        return `<li class="menu-item">
+          <a href="/offering/${encodeURIComponent(cat.slug)}"><span>${escapeHtml(cat.name)}</span></a>
+        </li>`;
+      }),
+    ].join("");
+
+    menus.forEach((ul) => {
+      ul.innerHTML = html;
+    });
+  } catch (err) {
+    console.warn("Navbar services hydration skipped:", err);
+  }
+}
+
 export default function LegacyScripts() {
   const pathname = usePathname();
 
@@ -58,6 +112,8 @@ export default function LegacyScripts() {
     let cancelled = false;
 
     async function boot() {
+      void hydrateNavbarServicesMenu();
+
       for (const src of VENDOR_SCRIPTS) {
         if (cancelled) return;
         await loadScript(src, false);
@@ -65,7 +121,7 @@ export default function LegacyScripts() {
       if (cancelled) return;
       const cleanPath = pathname.replace(/\/+$/, "") || "/";
       const mainScript =
-        cleanPath === "/offering"
+        cleanPath === "/offering" || cleanPath.startsWith("/offering/")
           ? "/assets/js/offer-custom.js?v=32"
           : "/assets/js/custom.js?v=32";
       await loadScript(mainScript, true);

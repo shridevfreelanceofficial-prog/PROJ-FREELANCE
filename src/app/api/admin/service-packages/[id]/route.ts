@@ -56,6 +56,7 @@ export async function PUT(
 
     const body = await request.json();
     const {
+      category_id = null,
       service_type,
       name,
       price,
@@ -65,13 +66,10 @@ export async function PUT(
       popular = false,
       popular_badge_text = null,
       icon_type = 'sparkles',
+      thumbnail_url = null,
       sort_order = 0,
       is_active = true,
     } = body;
-
-    if (!service_type || (service_type !== 'website' && service_type !== 'app')) {
-      return NextResponse.json({ error: 'Invalid service type. Must be "website" or "app".' }, { status: 400 });
-    }
 
     if (!name || !name.trim()) {
       return NextResponse.json({ error: 'Package name is required.' }, { status: 400 });
@@ -85,28 +83,38 @@ export async function PUT(
       return NextResponse.json({ error: 'Package description is required.' }, { status: 400 });
     }
 
+    let resolvedType = String(service_type || '').trim();
+    if (category_id && !resolvedType) {
+      const cat = await queryOne<{ slug: string }>('SELECT slug FROM service_categories WHERE id = $1', [category_id]);
+      if (cat) resolvedType = cat.slug.slice(0, 50);
+    }
+    if (!resolvedType) resolvedType = 'website';
+
     const slug = slugify(name);
     const featuresJson = JSON.stringify(Array.isArray(features) ? features : []);
 
     const result = await query(`
       UPDATE service_packages
-      SET service_type = $1,
-          name = $2,
-          slug = $3,
-          price = $4,
-          price_period = $5,
-          description = $6,
-          features = $7::jsonb,
-          popular = $8,
-          popular_badge_text = $9,
-          icon_type = $10,
-          sort_order = $11,
-          is_active = $12,
+      SET category_id = $1,
+          service_type = $2,
+          name = $3,
+          slug = $4,
+          price = $5,
+          price_period = $6,
+          description = $7,
+          features = $8::jsonb,
+          popular = $9,
+          popular_badge_text = $10,
+          icon_type = $11,
+          thumbnail_url = $12,
+          sort_order = $13,
+          is_active = $14,
           updated_at = CURRENT_TIMESTAMP
-      WHERE id = $13
+      WHERE id = $15
       RETURNING *
     `, [
-      service_type,
+      category_id || null,
+      resolvedType.slice(0, 50),
       name.trim(),
       slug,
       price.trim(),
@@ -116,6 +124,7 @@ export async function PUT(
       Boolean(popular),
       popular_badge_text?.trim() || null,
       icon_type || 'sparkles',
+      thumbnail_url?.trim() || null,
       Number(sort_order) || 0,
       Boolean(is_active),
       id,

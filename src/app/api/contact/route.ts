@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
       const mailOptions = {
         from: `"${process.env.BREVO_FROM_NAME || 'ShriDev Freelance'}" <${process.env.BREVO_FROM_EMAIL || 'noreply@shridev.com'}>`,
-        to: process.env.BREVO_FROM_EMAIL, // Sending the notification to the owner
+        to: process.env.ADMIN_EMAIL || process.env.BREVO_FROM_EMAIL || 'shridevfreelanceofficial@gmail.com',
         replyTo: email,
         subject: `New Project Inquiry: ${subject}`,
         html: `

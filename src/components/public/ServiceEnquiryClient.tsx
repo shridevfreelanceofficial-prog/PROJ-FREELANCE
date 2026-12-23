@@ -75,6 +75,8 @@ export default function ServiceEnquiryClient() {
   const searchParams = useSearchParams();
   const pageRef = useRef<HTMLDivElement>(null);
 
+  const [serviceOptions, setServiceOptions] = useState<string[]>(SERVICE_OPTIONS);
+  const [packagesMap, setPackagesMap] = useState<Record<string, string[]>>(PACKAGES_BY_SERVICE);
   const [service, setService] = useState("Website Development");
   const [parentService, setParentService] = useState("");
   const [plan, setPlan] = useState("Starter (₹9,000)");
@@ -84,16 +86,53 @@ export default function ServiceEnquiryClient() {
   const [message, setMessage] = useState("");
   const [statusMsg, setStatusMsg] = useState<{ type: "error" | "ok"; text: string } | null>(null);
 
+  useEffect(() => {
+    fetch("/api/public/services", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        const cats = Array.isArray(data?.categories) ? data.categories : [];
+        if (cats.length === 0) return;
+        const nextOptions: string[] = [];
+        const nextMap: Record<string, string[]> = {};
+
+        for (const cat of cats) {
+          nextOptions.push(cat.name);
+          const catPkgs = Array.isArray(cat.packages)
+            ? cat.packages.map((p: { name: string; price: string }) => `${p.name} (₹${p.price})`)
+            : [];
+          nextMap[cat.name] = catPkgs.length > 0 ? [...catPkgs, "Custom Requirement"] : ["Custom Requirement"];
+
+          const subs = Array.isArray(cat.subcategories) ? cat.subcategories : [];
+          for (const sub of subs) {
+            nextOptions.push(sub.name);
+            const subPkgs = Array.isArray(sub.packages)
+              ? sub.packages.map((p: { name: string; price: string }) => `${p.name} (₹${p.price})`)
+              : [];
+            nextMap[sub.name] = subPkgs.length > 0 ? [...subPkgs, "Custom Requirement"] : ["Custom Requirement"];
+          }
+        }
+
+        if (nextOptions.length > 0) {
+          setServiceOptions(nextOptions);
+          setPackagesMap(nextMap);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Sync auto-selected options whenever URL query parameters change
   useEffect(() => {
-    const paramService = normalizeService(searchParams.get("service"));
-    const paramParent = normalizeParent(searchParams.get("parent"));
+    const rawService = searchParams.get("service");
+    const matchedService = rawService
+      ? serviceOptions.find((o) => o.toLowerCase() === rawService.trim().toLowerCase()) || rawService.trim()
+      : normalizeService(rawService);
+    const paramParent = normalizeParent(searchParams.get("parent")) || searchParams.get("parent") || "";
     const paramPlan = searchParams.get("plan");
 
-    setService(paramService);
+    setService(matchedService);
     setParentService(paramParent);
 
-    const availablePlans = PACKAGES_BY_SERVICE[paramService] || ["Custom Requirement"];
+    const availablePlans = packagesMap[matchedService] || PACKAGES_BY_SERVICE[matchedService] || ["Custom Requirement"];
     if (paramPlan) {
       const matched = availablePlans.find((p) =>
         p.toLowerCase().includes(paramPlan.trim().toLowerCase())
@@ -102,7 +141,7 @@ export default function ServiceEnquiryClient() {
     } else {
       setPlan(availablePlans[0]);
     }
-  }, [searchParams]);
+  }, [searchParams, serviceOptions, packagesMap]);
 
   // GSAP entrance animations matching other pages
   useEffect(() => {
@@ -135,7 +174,7 @@ export default function ServiceEnquiryClient() {
 
   const handleServiceChange = (nextService: string) => {
     setService(nextService);
-    const availablePlans = PACKAGES_BY_SERVICE[nextService] || ["Custom Requirement"];
+    const availablePlans = packagesMap[nextService] || PACKAGES_BY_SERVICE[nextService] || ["Custom Requirement"];
     setPlan(availablePlans[0]);
     if (
       nextService !== "E-commerce Solutions" &&
@@ -145,7 +184,9 @@ export default function ServiceEnquiryClient() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !phone.trim() || !email.trim()) {
       setStatusMsg({
@@ -155,29 +196,59 @@ export default function ServiceEnquiryClient() {
       return;
     }
 
-    const lines = [
-      "Hi ShriDev Freelance, I would like to enquire about a service:",
-      `Service: ${service}`,
-      ...(parentService ? [`Category: ${parentService}`] : []),
-      `Package / Option: ${plan}`,
-      `Name: ${name.trim()}`,
-      `Phone: ${phone.trim()}`,
-      `Email: ${email.trim()}`,
-      ...(message.trim() ? [`Details: ${message.trim()}`] : []),
-    ];
+    setSubmitting(true);
+    setStatusMsg(null);
 
-    const waUrl = `https://wa.me/917045332855?text=${encodeURIComponent(lines.join("\n"))}`;
-    setStatusMsg({
-      type: "ok",
-      text: `Thank you, ${name.trim()}! Opening WhatsApp with your ${service} enquiry...`,
-    });
-    window.open(waUrl, "_blank", "noopener,noreferrer");
+    try {
+      const planType = parentService ? `${parentService} - ${service}` : service;
+      const response = await fetch("/api/plan-inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          planType,
+          planName: plan,
+          subject: `Project / Service Enquiry: ${service} (${plan})`,
+          message:
+            message.trim() ||
+            `Enquiry submitted for ${service} - ${plan}${parentService ? ` (Category: ${parentService})` : ""}.`,
+        }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        setStatusMsg({
+          type: "error",
+          text: data.error || "Failed to submit enquiry. Please try again.",
+        });
+        return;
+      }
+
+      setStatusMsg({
+        type: "ok",
+        text: `Thank you, ${name.trim()}! Your ${service} enquiry has been sent to our team.`,
+      });
+      setName("");
+      setPhone("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setStatusMsg({
+        type: "error",
+        text: "Network error while submitting your enquiry. Please try again.",
+      });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const showParentField =
     service === "E-commerce Solutions" || service === "Custom Software Development";
-  const currentPlans = PACKAGES_BY_SERVICE[service] || ["Custom Requirement"];
+  const currentPlans = packagesMap[service] || PACKAGES_BY_SERVICE[service] || ["Custom Requirement"];
   const allPlans = currentPlans.includes(plan) ? currentPlans : [plan, ...currentPlans];
+  const allServiceOptions = serviceOptions.includes(service) ? serviceOptions : [service, ...serviceOptions];
 
   return (
     <div id="page" ref={pageRef}>
@@ -468,7 +539,7 @@ export default function ServiceEnquiryClient() {
                             value={service}
                             onChange={(e) => handleServiceChange(e.target.value)}
                           >
-                            {SERVICE_OPTIONS.map((opt) => (
+                            {allServiceOptions.map((opt) => (
                               <option key={opt} value={opt}>
                                 {opt}
                               </option>
@@ -559,11 +630,12 @@ export default function ServiceEnquiryClient() {
 
                       <button
                         type="submit"
+                        disabled={submitting}
                         style={{
                           width: "100%",
                           padding: "14px 24px",
                           borderRadius: "999px",
-                          background: "#25D366",
+                          background: "#2A757B",
                           color: "#ffffff",
                           fontSize: "15px",
                           fontWeight: 600,
@@ -572,12 +644,13 @@ export default function ServiceEnquiryClient() {
                           alignItems: "center",
                           justifyContent: "center",
                           gap: "10px",
-                          cursor: "pointer",
+                          cursor: submitting ? "wait" : "pointer",
+                          opacity: submitting ? 0.75 : 1,
                           transition: "background 0.25s ease, transform 0.2s ease",
                         }}
                       >
-                        <i className="bi bi-whatsapp" style={{ fontSize: "18px" }}></i>
-                        <span>Submit &amp; Continue on WhatsApp</span>
+                        <i className="bi bi-send-fill" style={{ fontSize: "16px" }}></i>
+                        <span>{submitting ? "Submitting..." : "Submit Enquiry"}</span>
                       </button>
 
                       {statusMsg && (
