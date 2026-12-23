@@ -326,12 +326,15 @@ function loaderFlow() {
 
       setTimeout(() => {
         if (herobanner) herobanner.classList.add("show");
-        if (loader) document.body.style.overflow = "auto";
+        if (headerArea) headerArea.classList.add("show");
+        if (loader) {
+          loader.style.display = "none";
+          document.body.style.overflow = "auto";
+        }
 
         if (smoother) {
           smoother.scrollTop(0);
           smoother.scrollTo(0, true);
-          // gsap.ticker.add(() => smoother.setScroll(0));
           requestAnimationFrame(() => {
             smoother.scrollTop(0);
             smoother.scrollTo(0, true);
@@ -340,7 +343,10 @@ function loaderFlow() {
           window.scrollTo(0, 0);
         }
 
-        // refresh triggers once loader hides
+        // refresh triggers once loader hides and layout settles
+        if (typeof ScrollTrigger !== "undefined") {
+          ScrollTrigger.refresh(true);
+        }
         safeRefresh();
       }, 1200);
     }
@@ -350,13 +356,20 @@ function loaderFlow() {
     imageInterval = setInterval(switchImage, 500);
   }, 1300);
 
-  // header show (preserve your previous timing)
-  window.addEventListener("load", () => {
-    window.scrollTo(0, 0);
+  // header show (works whether load already fired or not)
+  const scheduleHeaderShow = () => {
     setTimeout(() => {
       if (headerArea) headerArea.classList.add("show");
     }, 4000);
-  });
+  };
+  if (document.readyState === "complete") {
+    scheduleHeaderShow();
+  } else {
+    window.addEventListener("load", () => {
+      window.scrollTo(0, 0);
+      scheduleHeaderShow();
+    });
+  }
 }
 
 window.onload = loaderFlow();
@@ -401,7 +414,7 @@ function setupAnimations() {
     //   });
     // }
     if (document.querySelector(".herobanner") && document.querySelector(".offeringsec")) {
-      if (document.querySelector(".outerWrapper")) {
+      if (document.querySelector(".outerWrapper") && window.innerWidth > 991) {
         ScrollTrigger.create({
           trigger: ".outerWrapper",
           start: "top top",
@@ -510,8 +523,8 @@ function setupAnimations() {
       });
     }
 
-    // Section Wrapper scale & blur
-    if (document.querySelector(".sectionWrapper")) {
+    // Section Wrapper scale & blur (desktop only so mobile Services never shrinks/skips)
+    if (document.querySelector(".sectionWrapper") && window.innerWidth > 991) {
       gsap.to(".sectionWrapper", {
         scale: 0.5,
         filter: "blur(8px)",
@@ -525,7 +538,7 @@ function setupAnimations() {
       });
     }
 
-    if (document.querySelector(".offeringInner")) {
+    if (document.querySelector(".offeringInner") && window.innerWidth > 991) {
       gsap.to(".offeringInner", {
         top: 0,
         duration: 1.2,
@@ -1405,23 +1418,7 @@ function setupAnimations() {
           },
         });
       }
-      if (
-        window.innerWidth < 767.98 &&
-        document.querySelector(".reserchDevelopment")
-      ) {
-        ScrollTrigger.create({
-          trigger: ".rndsecWrapOuter",
-          start: "top 70%",
-
-          pin: ".rndsecWrapOuter",
-          pinSpacing: true,
-
-          endTrigger: "#fifthText",
-          end: "top 0%",
-
-          anticipatePin: 1,
-        });
-      }
+      // On mobile (< 767.98px), Our Work renders as a compact content-fitted layout without pinSpacing gap
     }
 
     try {
