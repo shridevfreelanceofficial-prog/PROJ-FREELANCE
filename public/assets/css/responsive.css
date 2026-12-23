@@ -1418,9 +1418,8 @@
   }
 
   .loader {
-    z-index: 9999;
-    position: fixed;
-    inset: 0;
+    z-index: 999;
+    position: relative;
   }
 
   .closeModal {
@@ -4620,7 +4619,7 @@
    ========================================================================= */
 .theLegend {
   height: 100vh !important;
-  position: relative;
+  position: relative !important;
   overflow: hidden !important;
   display: flex !important;
   justify-content: center !important;
@@ -4660,7 +4659,7 @@
   align-items: center !important;
   justify-content: center !important;
   gap: 12px !important;
-  border-radius: 24px;
+  border-radius: 24px !important;
   overflow: visible !important;
 }
 .theLegend .videoThumb .videocontrolBtn {
@@ -4999,7 +4998,7 @@
   .reserchDevelopment.secnew {
     height: auto !important;
     min-height: 0 !important;
-    padding: 36px 12px 32px !important;
+    padding: 42px 12px 36px !important;
     margin: 0 !important;
   }
   .reserchDevelopment .rndSection,
@@ -5011,11 +5010,6 @@
     padding-bottom: 0 !important;
     margin-bottom: 0 !important;
   }
-  .reserchDevelopment .pin-spacer {
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 0 !important;
-  }
   .reserchDevelopment #fifthText {
     padding-bottom: 0 !important;
     margin-bottom: 0 !important;
@@ -5023,101 +5017,5 @@
   .homecollab.collaborateSec {
     margin-top: 0 !important;
     padding-top: 52px !important;
-  }
-}
-
-@media (max-width: 991px) {
-  html {
-    scroll-behavior: auto !important;
-    overflow-x: clip !important;
-    overflow-y: auto !important;
-    height: auto !important;
-  }
-  body {
-    scroll-behavior: auto !important;
-    overflow: visible !important;
-    touch-action: pan-y !important;
-    height: auto !important;
-    overscroll-behavior-y: none !important;
-  }
-  #page,
-  #smooth-wrapper {
-    position: static !important;
-    overflow: visible !important;
-    height: auto !important;
-    inset: auto !important;
-  }
-  #smooth-content {
-    transform: none !important;
-    will-change: auto !important;
-    overflow: visible !important;
-  }
-}
-
-/* Mobile About Us Hero: true compositor-sticky GPU scale (zero bounce, zero URL-bar jump) */
-@media (max-width: 767.98px) {
-  .legend-sticky-track {
-    position: relative !important;
-    width: 100% !important;
-    height: 220vh !important;
-    height: 220svh !important;
-    background: #141c1f !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  .theLegend.legend-mob-sticky {
-    position: sticky !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    height: 100vh !important;
-    height: 100svh !important;
-    min-height: 100svh !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-    background: #141c1f !important;
-  }
-  .theLegend.legend-mob-sticky .legendWrapper {
-    top: 14% !important;
-    z-index: 6 !important;
-  }
-  .theLegend.legend-mob-sticky .videoThumb {
-    position: absolute !important;
-    top: 50% !important;
-    left: 50% !important;
-    right: auto !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    height: 100svh !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    display: block !important;
-    overflow: hidden !important;
-    transform-origin: center center !important;
-    will-change: transform, border-radius !important;
-    transition: border-radius 0.35s ease !important;
-    z-index: 4 !important;
-  }
-  .theLegend.legend-mob-sticky.move .videoThumb {
-    border-radius: 0 !important;
-  }
-  .theLegend.legend-mob-sticky .videoThumb video {
-    width: 100% !important;
-    height: 100% !important;
-    max-width: none !important;
-    max-height: none !important;
-    aspect-ratio: auto !important;
-    object-fit: cover !important;
-    border-radius: inherit !important;
-    margin: 0 !important;
-  }
-  .theLegend.legend-mob-sticky .videoThumb .videocontrolBtn {
-    position: absolute !important;
-    bottom: 28px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    margin: 0 !important;
-    z-index: 20 !important;
   }
 }

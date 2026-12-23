@@ -706,7 +706,7 @@ a.brandLogo {
 
 .white-text .brandLogo img,
 .white-textrnd .brandLogo img {
-  filter: none;
+  filter: brightness(0) invert(1);
   transition: 0.5s;
 }
 
@@ -4725,7 +4725,7 @@ span.selected-value {
 /* About Us 9:16 Portrait Video — exact original centered GSAP scale behavior */
 .theLegend {
   height: 100vh !important;
-  position: relative;
+  position: relative !important;
   overflow: hidden !important;
   display: flex !important;
   justify-content: center !important;
@@ -4868,7 +4868,7 @@ span.selected-value {
 
 /* About Us clean non-overlapping section stacking */
 .theLegend {
-  position: relative;
+  position: relative !important;
   z-index: 5 !important;
   background: #141c1f !important;
   min-height: 100vh !important;
