@@ -706,7 +706,7 @@ a.brandLogo {
 
 .white-text .brandLogo img,
 .white-textrnd .brandLogo img {
-  filter: brightness(0) invert(1);
+  filter: none;
   transition: 0.5s;
 }
 

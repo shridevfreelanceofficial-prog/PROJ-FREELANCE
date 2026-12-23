@@ -268,16 +268,8 @@ const safeRefresh = debounce(() => {
   }
 }, 120);
 
-// also expose a direct function to call when needed
+// also expose a direct function to call when needed (never hijack scroll position on mobile)
 function refreshNow() {
-  // safeRefresh();
-  if (window.ScrollSmoother && ScrollSmoother.get()) {
-    ScrollSmoother.get().scrollTo(0, false);
-  } else {
-    window.scrollTo(0, 0);
-  }
-
-  // Small delay so layout settles
   setTimeout(() => {
     safeRefresh();
   }, 100);
@@ -381,8 +373,8 @@ function setupAnimations() {
   try {
     initSmoother();
 
-    // HERO: scale + blur on scroll (guarded)
-    if (document.querySelector(".herobanner img")) {
+    // HERO: scale + blur on scroll (desktop only — avoids mobile GPU lag)
+    if (document.querySelector(".herobanner img") && window.innerWidth > 991) {
       gsap.to(".herobanner img", {
         scale: 1.5,
         filter: "blur(10px)",
@@ -2406,11 +2398,17 @@ if (document.readyState === "complete") {
 // -------------------------------
 // 8) Keep ScrollTrigger in sync with resizes & content changes
 // -------------------------------
-// 8a: on resize
+// 8a: on resize (ignore mobile address-bar height-only changes during scroll)
+let lastViewportWidth = window.innerWidth;
 window.addEventListener(
   "resize",
   debounce(() => {
     try {
+      const currentWidth = window.innerWidth;
+      if (currentWidth <= 991 && currentWidth === lastViewportWidth) {
+        return;
+      }
+      lastViewportWidth = currentWidth;
       if (smoother && typeof smoother.update === "function") smoother.update();
       ScrollTrigger.refresh();
     } catch (e) {
@@ -2419,9 +2417,8 @@ window.addEventListener(
   }, 150),
 );
 
-// 8b: observe page for size/layout changes (images lazy-loading or content change)
-// use ResizeObserver if available
-if (window.ResizeObserver) {
+// 8b: observe page for size/layout changes (desktop only; avoids mobile scroll stutter)
+if (window.ResizeObserver && window.innerWidth > 991) {
   const ro = new ResizeObserver(
     debounce(() => {
       try {

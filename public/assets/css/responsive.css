@@ -5025,3 +5025,25 @@
     padding-top: 52px !important;
   }
 }
+
+@media (max-width: 991px) {
+  html,
+  body {
+    scroll-behavior: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    height: auto !important;
+  }
+  #smooth-wrapper {
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    inset: auto !important;
+  }
+  #smooth-content {
+    transform: none !important;
+    will-change: auto !important;
+  }
+}
