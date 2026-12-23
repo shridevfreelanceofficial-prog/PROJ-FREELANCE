@@ -4725,7 +4725,7 @@ span.selected-value {
 /* About Us 9:16 Portrait Video — exact original centered GSAP scale behavior */
 .theLegend {
   height: 100vh !important;
-  position: relative !important;
+  position: relative;
   overflow: hidden !important;
   display: flex !important;
   justify-content: center !important;
@@ -4868,7 +4868,7 @@ span.selected-value {
 
 /* About Us clean non-overlapping section stacking */
 .theLegend {
-  position: relative !important;
+  position: relative;
   z-index: 5 !important;
   background: #141c1f !important;
   min-height: 100vh !important;

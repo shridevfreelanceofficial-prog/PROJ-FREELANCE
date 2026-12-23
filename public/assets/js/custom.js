@@ -575,85 +575,87 @@ function setupAnimations() {
       });
     }
 
-    // BLUR TEXT CHARACTER ANIMATION (safely build spans)
-    const h6Elements = document.querySelectorAll(
-      ".offeringsec .sectionTitle h6.blurtext",
-    );
-    h6Elements.forEach((h6) => {
-      try {
-        const nodes = Array.from(h6.childNodes);
-        h6.innerHTML = "";
-        nodes.forEach((node) => {
-          if (node.nodeName === "BR") {
-            h6.appendChild(document.createElement("br"));
-          } else if (node.nodeType === 3) {
-            node.textContent.split("").forEach((char) => {
-              const span = document.createElement("span");
-              span.classList.add("char");
-              span.innerHTML = char === " " ? "&nbsp;" : char;
-              h6.appendChild(span);
-            });
-          }
-        });
-
-        gsap.to(h6.querySelectorAll(".char"), {
-          opacity: 1,
-          filter: "blur(0px)",
-          y: 0,
-          stagger: 0.05,
-          ease: "power1.out",
-          scrollTrigger: {
-            trigger: h6,
-            start: "top 90%",
-            end: "top 85%",
-            scrub: true,
-          },
-        });
-      } catch (err) {
-        console.warn("char animation error for h6:", err);
-      }
-    });
-
-    // Section title scale with controlled mapping
-    if (document.querySelector(".offeringsec .sectionTitle")) {
-      gsap.to(".offeringsec .sectionTitle", {
-        scrollTrigger: {
-          trigger: ".offeringsec .sectionTitle",
-          start: "top 90%",
-          end: "top 50%",
-          scrub: true,
-          onUpdate: (self) => {
-            const progress = self.progress;
-
-            let scaleValue, opacityValue, blurValue;
-
-            // 1) First segment (0 to 0.111)
-            if (progress < 0.111) {
-              scaleValue = gsap.utils.mapRange(0, 0.111, 1.5, 1, progress);
-              opacityValue = gsap.utils.mapRange(0, 0.111, 0.5, 1, progress);
-              blurValue = gsap.utils.mapRange(0, 0.111, 8, 0, progress);
+    // BLUR TEXT CHARACTER ANIMATION (desktop only — no animation between Hero & Services on mobile)
+    if (window.innerWidth > 991) {
+      const h6Elements = document.querySelectorAll(
+        ".offeringsec .sectionTitle h6.blurtext",
+      );
+      h6Elements.forEach((h6) => {
+        try {
+          const nodes = Array.from(h6.childNodes);
+          h6.innerHTML = "";
+          nodes.forEach((node) => {
+            if (node.nodeName === "BR") {
+              h6.appendChild(document.createElement("br"));
+            } else if (node.nodeType === 3) {
+              node.textContent.split("").forEach((char) => {
+                const span = document.createElement("span");
+                span.classList.add("char");
+                span.innerHTML = char === " " ? "&nbsp;" : char;
+                h6.appendChild(span);
+              });
             }
-            // 2) Middle segment (0.111 to 0.444)
-            else if (progress <= 0.444) {
-              scaleValue = 1;
-              opacityValue = 1;
-              blurValue = 0;
-            }
-            // 3) Final segment (0.444 to end)
-            else {
-              scaleValue = gsap.utils.mapRange(0.444, 1, 1, 0.7, progress);
-              opacityValue = gsap.utils.mapRange(0.444, 1, 1, 0.8, progress);
-              blurValue = gsap.utils.mapRange(0.444, 1, 0, 0, progress);
-            }
+          });
 
-            gsap.set(".offeringsec .sectionTitle", {
-              scale: scaleValue,
-              opacity: opacityValue,
-              filter: `blur(${blurValue}px)`,
-            });
-          },
-        },
+          gsap.to(h6.querySelectorAll(".char"), {
+            opacity: 1,
+            filter: "blur(0px)",
+            y: 0,
+            stagger: 0.05,
+            ease: "power1.out",
+            scrollTrigger: {
+              trigger: h6,
+              start: "top 90%",
+              end: "top 85%",
+              scrub: true,
+            },
+          });
+        } catch (err) {
+          console.warn("char animation error for h6:", err);
+        }
       });
+
+      // Section title scale with controlled mapping
+      if (document.querySelector(".offeringsec .sectionTitle")) {
+        gsap.to(".offeringsec .sectionTitle", {
+          scrollTrigger: {
+            trigger: ".offeringsec .sectionTitle",
+            start: "top 90%",
+            end: "top 50%",
+            scrub: true,
+            onUpdate: (self) => {
+              const progress = self.progress;
+
+              let scaleValue, opacityValue, blurValue;
+
+              // 1) First segment (0 to 0.111)
+              if (progress < 0.111) {
+                scaleValue = gsap.utils.mapRange(0, 0.111, 1.5, 1, progress);
+                opacityValue = gsap.utils.mapRange(0, 0.111, 0.5, 1, progress);
+                blurValue = gsap.utils.mapRange(0, 0.111, 8, 0, progress);
+              }
+              // 2) Middle segment (0.111 to 0.444)
+              else if (progress <= 0.444) {
+                scaleValue = 1;
+                opacityValue = 1;
+                blurValue = 0;
+              }
+              // 3) Final segment (0.444 to end)
+              else {
+                scaleValue = gsap.utils.mapRange(0.444, 1, 1, 0.7, progress);
+                opacityValue = gsap.utils.mapRange(0.444, 1, 1, 0.8, progress);
+                blurValue = gsap.utils.mapRange(0.444, 1, 0, 0, progress);
+              }
+
+              gsap.set(".offeringsec .sectionTitle", {
+                scale: scaleValue,
+                opacity: opacityValue,
+                filter: `blur(${blurValue}px)`,
+              });
+            },
+          },
+        });
+      }
     }
 
     // OFFERING SLIDER init — safe: wait for Swiper object
@@ -1645,55 +1647,84 @@ function setupAnimations() {
       let headingActive = false;
       let treeActive = false;
 
+      const isMob = window.innerWidth < 768;
+
       // ---------------- Intro animations ----------------
       gsap.from(".legendWrapper", {
-        y: 80,
+        y: isMob ? 30 : 80,
         opacity: 0,
-        duration: 1.5,
+        duration: isMob ? 0.9 : 1.5,
         ease: "power3.out",
       });
 
-      gsap.from(".videoThumb", {
-        y: 80,
-        opacity: 0,
-        filter: "blur(8px)",
-        duration: 1.5,
-        ease: "power3.out",
-      });
+      if (!isMob) {
+        gsap.from(".videoThumb", {
+          y: 80,
+          opacity: 0,
+          filter: "blur(8px)",
+          duration: 1.5,
+          ease: "power3.out",
+        });
+      }
 
       gsap.from(".treepartLeft img", {
         x: "-100%",
         opacity: 0,
-        filter: "blur(8px)",
-        duration: 1.5,
+        filter: isMob ? "none" : "blur(8px)",
+        duration: isMob ? 0.9 : 1.5,
         ease: "power3.out",
       });
 
       gsap.from(".treepartright img", {
         x: "100%",
         opacity: 0,
-        filter: "blur(8px)",
-        duration: 1.5,
+        filter: isMob ? "none" : "blur(8px)",
+        duration: isMob ? 0.9 : 1.5,
         ease: "power3.out",
       });
 
-      const isMob = window.innerWidth < 768;
       // ---------------- Initial positions ----------------
       gsap.set([treeLeft, treeRight], { clearProps: "transform" });
       gsap.set([treeLeft, treeRight], { x: 0, top: "62%", yPercent: -50, opacity: 1 });
       gsap.set(videoThumb, { clearProps: "transform" });
-      gsap.set(videoThumb, { xPercent: -50, yPercent: -50, top: "62%", left: "50%", scale: isMob ? 0.78 : 0.48 });
+      if (isMob) {
+        gsap.set(videoThumb, {
+          xPercent: -50,
+          yPercent: -50,
+          y: 0,
+          top: "50%",
+          left: "50%",
+          scale: 0.44,
+          borderRadius: 36,
+          opacity: 1,
+        });
+      } else {
+        gsap.set(videoThumb, { xPercent: -50, yPercent: -50, top: "62%", left: "50%", scale: 0.48 });
+      }
       gsap.set(".legendWrapper", { opacity: 1, y: 0 });
 
-      // ---------------- MASTER TIMELINE (1st scroll: clear text/trees & zoom; next 2 scrolls: hold fullscreen) ----------------
+      // ---------------- MASTER TIMELINE ----------------
+      let mobileTriggerEl = legendsec;
+      if (isMob) {
+        legendsec.classList.add("legend-mob-sticky");
+        if (!legendsec.parentElement.classList.contains("legend-sticky-track")) {
+          const track = document.createElement("div");
+          track.className = "legend-sticky-track";
+          legendsec.parentNode.insertBefore(track, legendsec);
+          track.appendChild(legendsec);
+        }
+        mobileTriggerEl = legendsec.parentElement;
+      }
+
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: ".theLegend",
+          trigger: isMob ? mobileTriggerEl : ".theLegend",
           start: "top top",
-          end: isMob ? "+=135%" : "+=125%",
+          end: isMob ? "bottom bottom" : "+=125%",
           scrub: true,
-          pin: true,
-          anticipatePin: 1,
+          pin: !isMob,
+          anticipatePin: isMob ? 0 : 1,
+          invalidateOnRefresh: true,
           onLeave: () => {
             if (headerArea) headerArea.classList.remove("nav-transparent");
           },
@@ -1730,41 +1761,28 @@ function setupAnimations() {
         },
       });
 
-      // Phase 1 (first scroll: 0 -> 1): hide heading + slide side images out + zoom video to fullscreen
-      tl.to(".legendWrapper", { opacity: 0, y: -90, duration: 1, ease: "power2.out" }, 0);
-      tl.to(treeLeft, { x: "-120vw", opacity: 0, duration: 1, ease: "power1.out" }, 0);
-      tl.to(treeRight, { x: "120vw", opacity: 0, duration: 1, ease: "power1.out" }, 0);
-
       if (isMob) {
+        // Mobile GPU-only scrub: zero layout reflow, zero bounce
+        tl.to(".legendWrapper", { opacity: 0, y: -60, duration: 0.65, ease: "none" }, 0);
+        tl.to(treeLeft, { x: "-120vw", opacity: 0, duration: 0.65, ease: "none" }, 0);
+        tl.to(treeRight, { x: "120vw", opacity: 0, duration: 0.65, ease: "none" }, 0);
         tl.to(
           videoThumb,
           {
             scale: 1,
-            xPercent: -50,
-            yPercent: -50,
-            top: "50%",
-            left: "50%",
-            width: "100vw",
-            height: "100vh",
             borderRadius: 0,
-            duration: 1,
-            ease: "power2.out",
+            duration: 0.75,
+            ease: "none",
           },
           0,
         );
-        tl.to(
-          ".theLegend .videoThumb video",
-          {
-            width: "100vw",
-            height: "100vh",
-            maxHeight: "100vh",
-            borderRadius: 0,
-            duration: 1,
-            ease: "power2.out",
-          },
-          0,
-        );
+        // Brief hold at fullscreen before releasing smoothly into Founder section
+        tl.to({}, { duration: 0.25 }, 0.75);
       } else {
+        // Phase 1 (first scroll: 0 -> 1): hide heading + slide side images out + zoom video to fullscreen
+        tl.to(".legendWrapper", { opacity: 0, y: -90, duration: 1, ease: "power2.out" }, 0);
+        tl.to(treeLeft, { x: "-120vw", opacity: 0, duration: 1, ease: "power1.out" }, 0);
+        tl.to(treeRight, { x: "120vw", opacity: 0, duration: 1, ease: "power1.out" }, 0);
         tl.to(
           videoThumb,
           {
@@ -1779,23 +1797,24 @@ function setupAnimations() {
           },
           0,
         );
+        // Brief hold at fullscreen (~1 scroll) before moving smoothly to Founder section
+        tl.to({}, { duration: 0.45 }, 1);
       }
 
-      // Brief hold at fullscreen (~1 scroll) before moving smoothly to Founder section
-      tl.to({}, { duration: 0.45 }, 1);
-
-      // ---------------- Exit scale ----------------
-      gsap.to(legendsec, {
-        scale: 0.5,
-        opacity: 0.8,
-        transformOrigin: "center top",
-        scrollTrigger: {
-          trigger: ".theLegend",
-          start: "bottom bottom",
-          end: "bottom+=200 top",
-          scrub: true,
-        },
-      });
+      // ---------------- Exit scale (desktop only; avoids mobile white gap & jump) ----------------
+      if (!isMob && window.innerWidth > 991) {
+        gsap.to(legendsec, {
+          scale: 0.5,
+          opacity: 0.8,
+          transformOrigin: "center top",
+          scrollTrigger: {
+            trigger: ".theLegend",
+            start: "bottom bottom",
+            end: "bottom+=200 top",
+            scrub: true,
+          },
+        });
+      }
     }
 
     // VIDEO CONTROLS (guarded)

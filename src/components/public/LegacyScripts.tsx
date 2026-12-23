@@ -122,11 +122,11 @@ export default function LegacyScripts() {
       const cleanPath = pathname.replace(/\/+$/, "") || "/";
       const mainScript =
         cleanPath === "/offering" || cleanPath.startsWith("/offering/")
-          ? "/assets/js/offer-custom.js?v=32"
-          : "/assets/js/custom.js?v=32";
+          ? "/assets/js/offer-custom.js?v=35"
+          : "/assets/js/custom.js?v=35";
       await loadScript(mainScript, true);
       if (cancelled) return;
-      await loadScript("/assets/js/loader.js?v=32", true);
+      await loadScript("/assets/js/loader.js?v=35", true);
 
       const pageScript = getPageScript(pathname);
       if (pageScript && !cancelled) {
