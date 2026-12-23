@@ -1389,23 +1389,7 @@ function setupAnimations() {
           },
         });
       }
-      if (
-        window.innerWidth < 767.98 &&
-        document.querySelector(".reserchDevelopment")
-      ) {
-        ScrollTrigger.create({
-          trigger: ".rndsecWrapOuter",
-          start: "top 70%",
-
-          pin: ".rndsecWrapOuter",
-          pinSpacing: true,
-
-          endTrigger: "#fifthText",
-          end: "top 0%",
-
-          anticipatePin: 1,
-        });
-      }
+      // Mobile (< 767.98px) renders Our Work fitted to content height without pinSpacing gap
     }
 
     try {
