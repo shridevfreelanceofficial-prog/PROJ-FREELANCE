@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 interface ChatAction {
   label: string;
@@ -35,7 +35,6 @@ function renderFormattedText(text: string) {
 
 export default function PublicFloatingActions() {
   const pathname = usePathname();
-  const router = useRouter();
   const isHome = pathname === "/";
 
   const [open, setOpen] = useState(false);
@@ -105,7 +104,7 @@ export default function PublicFloatingActions() {
 
   const handleOpenPage = (url: string) => {
     setOpen(false);
-    router.push(url);
+    window.location.assign(url);
   };
 
   return (
